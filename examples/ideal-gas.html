@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>理想气体状态方程 | Visual Explainer</title>
+<style>
+:root{color-scheme:light dark;--accent:#5789df}
+*{box-sizing:border-box}
+body{font:16px/1.6 system-ui,sans-serif;max-width:680px;margin:0 auto;padding:24px}
+h1{font-size:1.5rem;margin:0 0 12px}
+figure{margin:20px 0}
+svg{display:block;width:100%;height:auto}
+.control{display:grid;gap:5px;margin:16px 0}
+.control label{display:flex;justify-content:space-between;gap:10px}
+input{width:100%;accent-color:var(--accent)}
+button{font:inherit;padding:8px 16px;border:1px solid gray;border-radius:8px;cursor:pointer}
+output{font-variant-numeric:tabular-nums;font-weight:bold}
+.metric{font-size:1.8rem}
+small,figcaption{opacity:.75}
+</style>
+</head>
+<body>
+<h1>体积、温度与压强</h1>
+<p>物质的量固定为 1 mol 时，理想气体的压强 P = nRT/V。保持温度不变，将体积从 10 L 减至 5 L，压强会翻倍。</p>
+<p>当前压强 <output class="metric" id="p" aria-live="polite">249.42</output> kPa</p>
+<figure>
+<svg viewBox="0 0 340 235" role="img" aria-labelledby="plot-title plot-desc">
+<title id="plot-title">压强与体积的关系</title>
+<desc id="plot-desc">曲线表示固定温度下的压强，圆点表示当前体积和压强。</desc>
+<g stroke="currentColor" opacity=".16">
+<path d="M44 20H320 M44 65H320 M44 110H320 M44 155H320"/>
+</g>
+<path d="M44 20V200H320" fill="none" stroke="currentColor"/>
+<g font-size="10" fill="currentColor" text-anchor="end">
+<text x="38" y="24">700</text><text x="38" y="69">525</text><text x="38" y="114">350</text><text x="38" y="159">175</text><text x="38" y="204">0</text>
+</g>
+<g font-size="10" fill="currentColor">
+<text x="44" y="12">P (kPa)</text><text x="44" y="214">5</text><text x="136" y="214">10</text><text x="228" y="214">15</text><text x="320" y="214" text-anchor="end">20</text><text x="182" y="232" text-anchor="middle">V (L)</text>
+</g>
+<path id="curve" fill="none" stroke="var(--accent)" stroke-width="2.5" d="M44 71.73 Q90 135 136 135.86 T320 167.93"/>
+<circle id="dot" cx="136" cy="135.86" r="5" fill="var(--accent)" stroke="currentColor"/>
+</svg>
+<figcaption>每条曲线对应当前温度下的等温过程。坐标范围保持固定，便于比较。</figcaption>
+</figure>
+<div class="control"><label for="v">体积 V <output id="v-val">10.0 L</output></label><input id="v" type="range" min="5" max="20" step="0.5" value="10"></div>
+<div class="control"><label for="t">温度 T <output id="t-val">300 K</output></label><input id="t" type="range" min="250" max="400" step="5" value="300"></div>
+<button id="reset" type="button">恢复默认值</button>
+<p><small>理想气体近似，R = 8.314 kPa·L/(mol·K)。真实气体与实际非等温压缩可能偏离此模型。</small></p>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const pressure=(v,t)=>8.314*t/v;
+const x=v=>44+(v-5)/15*276;
+const y=p=>200-p/700*180;
+function render(){
+  const v=Number(el("v").value),t=Number(el("t").value),p=pressure(v,t);
+  el("p").textContent=p.toFixed(2);
+  el("v-val").textContent=v.toFixed(1)+" L";
+  el("t-val").textContent=t+" K";
+  el("curve").setAttribute("d",Array.from({length:121},(_,i)=>{
+    const a=5+i/8;
+    return (i===0?"M":"L")+x(a).toFixed(2)+" "+y(pressure(a,t)).toFixed(2);
+  }).join(" "));
+  el("dot").setAttribute("cx",x(v));
+  el("dot").setAttribute("cy",y(p));
+  el("plot-desc").textContent="当前体积 "+v+" L，温度 "+t+" K，压强 "+p.toFixed(2)+" kPa。";
+}
+for(const id of ["v","t"])el(id).addEventListener("input",render);
+el("reset").addEventListener("click",()=>{el("v").value="10";el("t").value="300";render();});
+render();
+</script>
+</body>
+</html>
